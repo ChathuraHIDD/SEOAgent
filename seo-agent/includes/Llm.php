@@ -34,12 +34,12 @@ final class Llm
      * Ask Claude for a JSON object that matches $schema.
      *
      * @param string $task    short label for logs / budget tracking
-     * @param string $prompt  the user-turn content
+     * @param string|array $prompt  the user-turn content (text, or content blocks incl. images)
      * @param array  $schema  JSON schema (object, additionalProperties false, all keys required)
      * @param string $effort  low | medium | high | xhigh
      * @return array|null     decoded JSON, or null when refused / over budget / failed
      */
-    public function json(string $task, string $prompt, array $schema, string $effort = 'medium', int $maxTokens = 16000): ?array
+    public function json(string $task, string|array $prompt, array $schema, string $effort = 'medium', int $maxTokens = 16000): ?array
     {
         if (!$this->available()) {
             Log::warn('llm', 'No Anthropic API key configured; skipping ' . $task);
