@@ -151,7 +151,10 @@ final class ChangeManager
             'status'     => 'applied',
             'applied_at' => current_time('mysql', true),
             'decided_by' => $user_id,
-            'baseline'   => wp_json_encode(Metrics::window((string) $c['url'], 28, 0)),
+            'baseline'   => wp_json_encode([
+                'page' => Metrics::window((string) $c['url'], 28, 0),
+                'site' => Metrics::window('', 28, 0),
+            ]),
         ], ['id' => $change_id]);
 
         Log::info($c['agent'] ?: 'changes', sprintf('Applied %s on %s #%d (%s risk)%s', $c['field'], $c['object_type'], $c['object_id'], $c['risk'], $user_id ? ' – approved by user #' . $user_id : ''));
