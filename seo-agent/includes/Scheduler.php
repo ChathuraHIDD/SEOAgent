@@ -28,6 +28,7 @@ final class Scheduler
     public static function register(): void
     {
         add_action(self::HOOK, [self::class, 'tick']);
+        add_action('seo_agent_run_task', [self::class, 'run']); // "Run now" from the dashboard
         if (!wp_next_scheduled(self::HOOK)) {
             self::schedule();
         }

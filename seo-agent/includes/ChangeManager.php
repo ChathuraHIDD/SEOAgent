@@ -99,7 +99,7 @@ final class ChangeManager
 
     private static function may_auto_apply(string $risk): bool
     {
-        if (Settings::get('dry_run')) {
+        if (!Settings::get('enabled') || Settings::get('dry_run')) {
             return false;
         }
         $tier = (string) Settings::get('auto_apply_tier', 'low');
