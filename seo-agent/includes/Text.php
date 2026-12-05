@@ -50,11 +50,11 @@ final class Text
 
     public static function hamming(int $a, int $b): int
     {
+        // Count bits with shifts: "$x & ($x - 1)" overflows to float when the sign bit is set.
         $x = $a ^ $b;
         $c = 0;
-        while ($x !== 0) {
-            $x &= $x - 1;
-            $c++;
+        for ($i = 0; $i < 64; $i++) {
+            $c += ($x >> $i) & 1;
         }
         return $c;
     }
