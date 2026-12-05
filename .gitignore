@@ -1,0 +1,4 @@
+.DS_Store
+seo-agent/vendor/
+seo-agent/composer.lock
+dist/
