@@ -1,0 +1,65 @@
+#!/usr/bin/env php
+<?php
+/**
+ * SEO Agent worker.
+ *
+ *   php bin/agent daemon              run forever (checks every 5 minutes) – what start.sh launches
+ *   php bin/agent tick                run everything that is due once (for cron: every 15 minutes)
+ *   php bin/agent kick <site-id>      run the first audit + optimisation for a site right now
+ *   php bin/agent run <site-id> <task>
+ *   php bin/agent status
+ */
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+use SEOAgentApp\Db;
+use SEOAgentApp\Llm;
+use SEOAgentApp\Scheduler;
+use SEOAgentApp\Site;
+
+$cmd = $argv[1] ?? 'help';
+
+switch ($cmd) {
+    case 'daemon':
+        fwrite(STDOUT, "SEO Agent worker started. Press Ctrl+C to stop.\n");
+        while (true) {
+            Scheduler::tick();
+            sleep(300);
+        }
+
+    case 'tick':
+        Scheduler::tick();
+        break;
+
+    case 'kick':
+        $site = Site::find((int) ($argv[2] ?? 0)) ?? exit("Unknown site.\n");
+        foreach (['audit', 'monitor', 'optimize'] as $task) {
+            Scheduler::run($site, $task);
+        }
+        break;
+
+    case 'run':
+        $site = Site::find((int) ($argv[2] ?? 0)) ?? exit("Unknown site.\n");
+        $task = $argv[3] ?? '';
+        if (!isset(Scheduler::TASKS[$task])) {
+            exit('Task must be one of: ' . implode(', ', array_keys(Scheduler::TASKS)) . "\n");
+        }
+        exit(Scheduler::run($site, $task) ? 0 : 1);
+
+    case 'status':
+        $u = Llm::usage();
+        printf("AI usage: %d calls today, $%.2f this month\n\n", $u['calls_today'], $u['usd_month']);
+        foreach (Site::all() as $s) {
+            $counts = [];
+            foreach (Db::all('SELECT status, COUNT(*) n FROM changes WHERE site_id=? GROUP BY status', [$s->id()]) as $r) {
+                $counts[] = "{$r['status']}={$r['n']}";
+            }
+            printf("#%d %-30s %-9s %-8s pages=%d issues=%d %s\n", $s->id(), $s->domain(), $s->platform(), $s->row['status'],
+                Db::value('SELECT COUNT(*) FROM pages WHERE site_id=?', [$s->id()]),
+                Db::value("SELECT COUNT(*) FROM issues WHERE site_id=? AND status='open'", [$s->id()]), implode(' ', $counts));
+        }
+        break;
+
+    default:
+        echo "Usage: php bin/agent daemon | tick | kick <site-id> | run <site-id> <task> | status\n";
+}
