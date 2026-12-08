@@ -2,3 +2,7 @@
 seo-agent/vendor/
 seo-agent/composer.lock
 dist/
+app/vendor/
+app/composer.lock
+app/data/
+local-site/

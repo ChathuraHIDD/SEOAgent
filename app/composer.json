@@ -1,0 +1,23 @@
+{
+    "name": "seo-agent/app",
+    "description": "Standalone autonomous AI SEO agent: enter a domain, give access, and it works on the site 24/7.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo_sqlite": "*",
+        "ext-sodium": "*",
+        "ext-dom": "*",
+        "anthropic-ai/sdk": "^1.17",
+        "guzzlehttp/guzzle": "^7"
+    },
+    "autoload": {
+        "psr-4": {
+            "SEOAgentApp\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
