@@ -26,8 +26,9 @@ fi
 
 command -v php >/dev/null || { echo "PHP 8.1+ is required: https://www.php.net/downloads"; exit 1; }
 php -r 'exit(PHP_VERSION_ID >= 80100 ? 0 : 1);' || { echo "PHP 8.1 or newer is required."; exit 1; }
+MODULES="$(php -m)"
 for ext in pdo_sqlite sodium dom curl; do
-  php -m | grep -qi "^$ext\$" || { echo "Missing PHP extension: $ext"; exit 1; }
+  grep -qix "$ext" <<< "$MODULES" || { echo "Missing PHP extension: $ext"; exit 1; }
 done
 
 if [[ ! -d vendor ]]; then
