@@ -195,7 +195,7 @@ final class Crawler
         return [
             'title'            => $text($xp->query('//title')->item(0)),
             'meta_description' => $attr('//meta[translate(@name,"DESCRIPTION","description")="description"]', 'content'),
-            'canonical'        => $attr('//link[@rel="canonical"]', 'href'),
+            'canonical'        => ($c = trim($attr('//link[@rel="canonical"]', 'href'))) === '' ? '' : self::absolute($c, $url),
             'lang'             => $attr('//html', 'lang'),
             'viewport'         => $attr('//meta[@name="viewport"]', 'content') !== '',
             'noindex'          => str_contains($robotsMeta, 'noindex'),
