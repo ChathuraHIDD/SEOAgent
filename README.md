@@ -2,6 +2,31 @@
 
 An autonomous, Claude-powered SEO specialist for WordPress and WooCommerce. It runs inside your site as a plugin and works around the clock. It monitors rankings, audits the site, studies competitors, rewrites what needs improving, measures the results, and learns from them. Every change is logged and can be undone.
 
+## Standalone app (any website, no plugin)
+
+The `app/` folder is a separate dashboard that manages many websites at once. Enter a domain and an access key, and the agent connects and starts working on that site.
+
+```bash
+cd app
+composer install
+./start.sh            # dashboard on http://127.0.0.1:8787 + the 24/7 worker
+./start.sh stop
+```
+
+1. Open the dashboard and create a password.
+2. In **Settings**, paste your Anthropic API key. Add Google Search Console, Bing, PageSpeed and DataForSEO keys if you have them.
+3. Choose **Add website** and type the domain. The app detects the platform and asks for the right kind of access:
+
+| Platform | Access | What the agent can do |
+|---|---|---|
+| WordPress / WooCommerce | Username + application password (Users › Profile › Application Passwords) | Edits titles, meta (Rank Math), copy, short descriptions and image alt text; creates drafts |
+| Shopify | Store address + Admin API token from a custom app (`read/write_products`, `read/write_content`, `read/write_files`) | Edits products, collections, pages, SEO title and description, and image alt text; creates hidden draft pages |
+| Any other site | None | Read-only: audit, monitoring, competitors, and ready-to-paste recommendations |
+
+4. Click **Connect & start**. The first audit runs right away.
+
+New sites begin in **review mode**: every change waits under *To review* until you approve it. Turn on **Automatic mode** in the site's Settings tab to let it apply changes up to the risk level you choose. Data and encrypted credentials are stored in `app/data/`. Set `SEO_AGENT_DATA` to keep them somewhere else. The dashboard listens on 127.0.0.1 only. To use it remotely, put it behind HTTPS.
+
 ## What it does
 
 | Area | How |
